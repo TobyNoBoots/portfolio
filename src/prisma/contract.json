@@ -8,8 +8,8 @@
       "model": "Post",
       "namespace": "public"
     },
-    "User": {
-      "model": "User",
+    "Sample": {
+      "model": "Sample",
       "namespace": "public"
     }
   },
@@ -19,13 +19,6 @@
         "models": {
           "Post": {
             "fields": {
-              "authorId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
               "content": {
                 "nullable": true,
                 "type": {
@@ -68,29 +61,9 @@
                 }
               }
             },
-            "relations": {
-              "author": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "authorId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "User",
-                  "namespace": "public"
-                }
-              }
-            },
+            "relations": {},
             "storage": {
               "fields": {
-                "authorId": {
-                  "column": "authorId"
-                },
                 "content": {
                   "column": "content"
                 },
@@ -111,7 +84,7 @@
               "table": "Post"
             }
           },
-          "User": {
+          "Sample": {
             "fields": {
               "createdAt": {
                 "nullable": false,
@@ -123,13 +96,6 @@
                   }
                 }
               },
-              "email": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -138,7 +104,24 @@
                 }
               },
               "name": {
-                "nullable": true,
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "screenshots": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "thumbnail": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -154,38 +137,19 @@
                   }
                 }
               },
-              "username": {
-                "nullable": true,
+              "url": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               }
             },
-            "relations": {
-              "posts": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "authorId"
-                  ]
-                },
-                "to": {
-                  "model": "Post",
-                  "namespace": "public"
-                }
-              }
-            },
+            "relations": {},
             "storage": {
               "fields": {
                 "createdAt": {
                   "column": "createdAt"
-                },
-                "email": {
-                  "column": "email"
                 },
                 "id": {
                   "column": "id"
@@ -193,15 +157,21 @@
                 "name": {
                   "column": "name"
                 },
+                "screenshots": {
+                  "column": "screenshots"
+                },
+                "thumbnail": {
+                  "column": "thumbnail"
+                },
                 "updatedAt": {
                   "column": "updatedAt"
                 },
-                "username": {
-                  "column": "username"
+                "url": {
+                  "column": "url"
                 }
               },
               "namespaceId": "public",
-              "table": "User"
+              "table": "Sample"
             }
           }
         }
@@ -215,11 +185,6 @@
           "table": {
             "Post": {
               "columns": {
-                "authorId": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": false
-                },
                 "content": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -260,37 +225,8 @@
                   }
                 }
               },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "Post_authorId_idx_e47547ed"
-                  },
-                  "source": {
-                    "columns": [
-                      "authorId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Post"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "User"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "authorId"
-                  ],
-                  "name": "Post_authorId_idx_e47547ed",
-                  "prefix": "Post_authorId_idx",
-                  "unique": false
-                }
-              ],
+              "foreignKeys": [],
+              "indexes": [],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -298,7 +234,14 @@
               },
               "uniques": []
             },
-            "User": {
+            "Sample": {
+              "checks": [
+                {
+                  "expression": "array_position(\"screenshots\", NULL) IS NULL",
+                  "name": "Sample_screenshots_elem_not_null_5a300cad",
+                  "prefix": "Sample_screenshots_elem_not_null"
+                }
+              ],
               "columns": {
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -312,11 +255,6 @@
                     "precision": 3
                   }
                 },
-                "email": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
                 "id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -329,7 +267,20 @@
                 "name": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": true
+                  "nullable": false
+                },
+                "screenshots": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": false
+                },
+                "thumbnail": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -339,10 +290,10 @@
                     "precision": 3
                   }
                 },
-                "username": {
+                "url": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": true
+                  "nullable": false
                 }
               },
               "foreignKeys": [],
@@ -352,13 +303,7 @@
                   "id"
                 ]
               },
-              "uniques": [
-                {
-                  "columns": [
-                    "email"
-                  ]
-                }
-              ]
+              "uniques": []
             }
           }
         },
@@ -366,10 +311,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "920a87b50729a867e21706dd0fa5c3739e273a84ed89eb2f3525633b2d6ef85c"
+    "storageHash": "3526d4d436cc5803ceaf1f3f42e07031556b9151bdbfdf28fa20d72bc728434b"
   },
   "execution": {
-    "executionHash": "0ff7f5c55037616d53a67c7c581c1178658b41c7a674a85dd59fc3b8f9dd8a49",
+    "executionHash": "4e925bad846688b21f2bdd07cfd71bfdfc38889156d96dbede44d9e9a95c88e9",
     "mutations": {
       "defaults": [
         {
@@ -416,7 +361,7 @@
             }
           },
           "ref": {
-            "entry": "User",
+            "entry": "Sample",
             "field": "createdAt",
             "namespace": "public"
           }
@@ -437,7 +382,7 @@
             }
           },
           "ref": {
-            "entry": "User",
+            "entry": "Sample",
             "field": "updatedAt",
             "namespace": "public"
           }
