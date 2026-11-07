@@ -1,9 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { Sample } from '@/components/data.model'
+import { NextResponse } from 'next/server'
+import { getSamples } from '@/components/Requests' 
 
-type ResponseData = {
-  message: string
-}
 
 export async function GET() {
-    return NextResponse.json({message: "Hello"})
+    return getSamples();
 }
