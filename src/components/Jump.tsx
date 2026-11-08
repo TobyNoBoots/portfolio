@@ -28,7 +28,7 @@ export default function Jump({
       onClick={() => setSelectedIndex(index)}
     >
       <Image
-        src={`/dummy.jpg`}
+        src={sample.thumbnail}
         alt={sample.name}
         fill
         sizes="(max-width: 640px) 20vw, (max-width: 1024px) 10vw, 100px"

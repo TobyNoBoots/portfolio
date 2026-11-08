@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  images: {
+  domains: ['res.cloudinary.com']
+  },
   turbopack: {
     rules: {
       "*.css": {
