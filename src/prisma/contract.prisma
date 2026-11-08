@@ -10,11 +10,28 @@ model Post {
 
 model Sample {
   id Int @id @default(autoincrement())
-  name String
+  name String @unique
   url String
   thumbnail String
   description String
   screenshots String[]
+  techs Tech[]
   createdAt DateTime           @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
+}
+
+model Tech {
+  id Int @id @default(autoincrement())
+  name String @unique
+  samples Sample[]
+}
+
+model SampleTech {
+  sampleId    Int
+  techId Int
+
+  sample      Sample     @relation(fields: [sampleId], references: [id], onDelete: Cascade)
+  tech  Tech @relation(fields: [techId], references: [id], onDelete: Cascade)
+
+  @@id([sampleId, techId])
 }

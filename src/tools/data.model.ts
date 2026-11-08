@@ -12,7 +12,14 @@ export interface Sample {
   url: string;
   thumbnail: string;
   description: string;
+  techs?: ReadonlyArray<Tech>;
   screenshots: ReadonlyArray<string>;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface Tech {
+  id: number;
+  name: string;
+  samples?: ReadonlyArray<Sample>;
 }

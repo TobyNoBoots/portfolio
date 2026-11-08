@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'2e3627f0b32481e2bda4be705e5463b431aed74d88070e2d0cc745f7c15f20a4'>;
+  StorageHashBase<'b355c4f19f607a0cbc8d9203bab238727ce7c5da85912156e5200f499f36157b'>;
 export type ExecutionHash =
   ExecutionHashBase<'4e925bad846688b21f2bdd07cfd71bfdfc38889156d96dbede44d9e9a95c88e9'>;
 export type ProfileHash =
@@ -326,7 +326,21 @@ export namespace Models {
     thumbnail: FieldOutputTypes['public']['Sample']['thumbnail'];
     updatedAt: FieldOutputTypes['public']['Sample']['updatedAt'];
     url: FieldOutputTypes['public']['Sample']['url'];
-    readonly [RelationKeys]?: never;
+    techs: public_Tech[];
+    readonly [RelationKeys]?: 'techs';
+  };
+  export type public_SampleTech = {
+    sampleId: FieldOutputTypes['public']['SampleTech']['sampleId'];
+    techId: FieldOutputTypes['public']['SampleTech']['techId'];
+    sample: public_Sample;
+    tech: public_Tech;
+    readonly [RelationKeys]?: 'sample' | 'tech';
+  };
+  export type public_Tech = {
+    id: FieldOutputTypes['public']['Tech']['id'];
+    name: FieldOutputTypes['public']['Tech']['name'];
+    samples: public_Sample[];
+    readonly [RelationKeys]?: 'samples';
   };
 }
 
@@ -334,6 +348,8 @@ export declare const models: {
   public: {
     Post: Models.public_Post;
     Sample: Models.public_Sample;
+    SampleTech: Models.public_SampleTech;
+    Tech: Models.public_Tech;
   };
 };
 
@@ -459,7 +475,89 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['name'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly SampleTech: {
+              columns: {
+                readonly sampleId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly techId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['sampleId', 'techId'] };
               uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'SampleTech_sampleId_idx_4b253cbd';
+                  readonly prefix: 'SampleTech_sampleId_idx';
+                  readonly columns: readonly ['sampleId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SampleTech_techId_idx_0315c3fa';
+                  readonly prefix: 'SampleTech_techId_idx';
+                  readonly columns: readonly ['techId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SampleTech';
+                    readonly columns: readonly ['sampleId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Sample';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SampleTech';
+                    readonly columns: readonly ['techId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Tech';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly Tech: {
+              columns: {
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['name'] }];
               indexes: readonly [];
               foreignKeys: readonly [];
             };
@@ -476,6 +574,11 @@ type ContractBase = Omit<
   readonly roots: {
     readonly Post: { readonly namespace: 'public' & NamespaceId; readonly model: 'Post' };
     readonly Sample: { readonly namespace: 'public' & NamespaceId; readonly model: 'Sample' };
+    readonly SampleTech: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'SampleTech';
+    };
+    readonly Tech: { readonly namespace: 'public' & NamespaceId; readonly model: 'Tech' };
   };
   readonly domain: {
     readonly namespaces: {
@@ -569,7 +672,23 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly techs: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Tech' };
+                readonly cardinality: 'N:M';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['sampleId'];
+                };
+                readonly through: {
+                  readonly table: 'SampleTech';
+                  readonly namespaceId: 'public';
+                  readonly parentColumns: readonly ['sampleId'];
+                  readonly childColumns: readonly ['techId'];
+                  readonly targetColumns: readonly ['id'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'Sample';
               readonly namespaceId: 'public';
@@ -582,6 +701,89 @@ type ContractBase = Omit<
                 readonly thumbnail: { readonly column: 'thumbnail' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly url: { readonly column: 'url' };
+              };
+            };
+          };
+          readonly SampleTech: {
+            readonly fields: {
+              readonly sampleId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly techId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly sample: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Sample';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['sampleId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly tech: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Tech' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['techId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'SampleTech';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly sampleId: { readonly column: 'sampleId' };
+                readonly techId: { readonly column: 'techId' };
+              };
+            };
+          };
+          readonly Tech: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly samples: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Sample';
+                };
+                readonly cardinality: 'N:M';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['techId'];
+                };
+                readonly through: {
+                  readonly table: 'SampleTech';
+                  readonly namespaceId: 'public';
+                  readonly parentColumns: readonly ['techId'];
+                  readonly childColumns: readonly ['sampleId'];
+                  readonly targetColumns: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Tech';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly name: { readonly column: 'name' };
               };
             };
           };

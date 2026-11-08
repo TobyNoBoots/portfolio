@@ -67,7 +67,7 @@ export default function Samples({ samples }: { samples: Sample[] }) {
             {/* sample tech stack */}
           </a>
           <div className="flex flex-col gap-2 mt-5 mb-5">
-            <i>{selected.description}</i>
+            <i>{`Tech Stack: ${selected.techs?.map((tech) => ` ${tech.name}`)} `}</i>
           </div>
 
           {/* sample description */}
