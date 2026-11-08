@@ -1,0 +1,28 @@
+export async function getJSONData(retrieveScript: string, cacheExpiry: number | false = 600, debug: boolean = true) {
+    try {
+        const response: Response = await fetch(retrieveScript, { next: { revalidate: cacheExpiry } });
+        const data: any = await response.json();
+        return data;
+    } catch (error: any) {
+        console.log(`>>> FETCH ERROR: ${error.message}`);
+        if (debug) throw error;
+        return null;
+    }
+}
+
+export async function sendJSONData(sendURL: string, sendJSON: any, requestType: string = "POST", debug: boolean = true) {
+    try {
+        const response: Response = await fetch(sendURL, {
+            method: requestType,
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(sendJSON),
+            cache: 'no-store'
+        });
+        const responseData: any = await response.json();
+        return { data: responseData, status: response.status };
+    } catch (error: any) {
+        console.log(`>>> FETCH ERROR: ${error.message}`);
+        if (debug) throw error;
+        return null;
+    }
+}
