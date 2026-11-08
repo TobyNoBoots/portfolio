@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Sample } from "./data.model";
+import { Sample } from "@/tools/data.model";
 import { db } from "@/prisma/db";
 
 // ------------------------------------------ samples ----------------------------

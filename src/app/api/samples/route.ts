@@ -1,4 +1,4 @@
-import { Sample } from '@/components/data.model'
+import { Sample } from '@/tools/data.model'
 import { NextRequest } from 'next/server'
 import { getSamples, createSample, deleteSample } from '@/components/Requests' 
 
