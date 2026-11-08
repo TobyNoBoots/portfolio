@@ -13,6 +13,7 @@ model Sample {
   name String
   url String
   thumbnail String
+  description String
   screenshots String[]
   createdAt DateTime           @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt

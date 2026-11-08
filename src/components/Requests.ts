@@ -29,9 +29,11 @@ export async function createSample(request: NextRequest) {
         let screenshots: ReadonlyArray<string> = body.screenshots;
         let thumbnail: string = body.thumbnail;
         let url: string = body.url;
+        let description: string = body.description;
+
 
         // insert in the result into the database
-        const result = await db.orm.public.Sample.create({name: name, screenshots:screenshots, thumbnail: thumbnail, url: url})
+        const result = await db.orm.public.Sample.create({name: name, screenshots:screenshots, thumbnail: thumbnail, url: url, description: description})
 
         return NextResponse.json({ result: "Sample created successfully" }, { status: 200 });
 

@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'3526d4d436cc5803ceaf1f3f42e07031556b9151bdbfdf28fa20d72bc728434b'>;
+  StorageHashBase<'2e3627f0b32481e2bda4be705e5463b431aed74d88070e2d0cc745f7c15f20a4'>;
 export type ExecutionHash =
   ExecutionHashBase<'4e925bad846688b21f2bdd07cfd71bfdfc38889156d96dbede44d9e9a95c88e9'>;
 export type ProfileHash =
@@ -319,6 +319,7 @@ export namespace Models {
   };
   export type public_Sample = {
     createdAt: FieldOutputTypes['public']['Sample']['createdAt'];
+    description: FieldOutputTypes['public']['Sample']['description'];
     id: FieldOutputTypes['public']['Sample']['id'];
     name: FieldOutputTypes['public']['Sample']['name'];
     screenshots: FieldOutputTypes['public']['Sample']['screenshots'];
@@ -407,6 +408,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly id: {
@@ -528,6 +535,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly description: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -564,6 +575,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly description: { readonly column: 'description' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
                 readonly screenshots: { readonly column: 'screenshots' };

@@ -11,6 +11,7 @@ export interface Sample {
   name: string;
   url: string;
   thumbnail: string;
+  description: string;
   screenshots: ReadonlyArray<string>;
   createdAt: Date;
   updatedAt: Date;
