@@ -4,6 +4,10 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
+    "Admin": {
+      "model": "Admin",
+      "namespace": "public"
+    },
     "Post": {
       "model": "Post",
       "namespace": "public"
@@ -25,6 +29,37 @@
     "namespaces": {
       "public": {
         "models": {
+          "Admin": {
+            "fields": {
+              "passwordHash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "user": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "passwordHash": {
+                  "column": "passwordHash"
+                },
+                "user": {
+                  "column": "user"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Admin"
+            }
+          },
           "Post": {
             "fields": {
               "content": {
@@ -354,6 +389,23 @@
       "public": {
         "entries": {
           "table": {
+            "Admin": {
+              "columns": {
+                "passwordHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "user": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "uniques": []
+            },
             "Post": {
               "columns": {
                 "content": {
@@ -606,7 +658,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "b355c4f19f607a0cbc8d9203bab238727ce7c5da85912156e5200f499f36157b"
+    "storageHash": "2454f7c83be219534d24f497ef540d71bac223ee6cabe1015fbad24876c43bb5"
   },
   "execution": {
     "executionHash": "4e925bad846688b21f2bdd07cfd71bfdfc38889156d96dbede44d9e9a95c88e9",

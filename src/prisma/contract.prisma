@@ -35,3 +35,8 @@ model SampleTech {
 
   @@id([sampleId, techId])
 }
+
+model Admin {
+  user String
+  passwordHash String
+}

@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'b355c4f19f607a0cbc8d9203bab238727ce7c5da85912156e5200f499f36157b'>;
+  StorageHashBase<'2454f7c83be219534d24f497ef540d71bac223ee6cabe1015fbad24876c43bb5'>;
 export type ExecutionHash =
   ExecutionHashBase<'4e925bad846688b21f2bdd07cfd71bfdfc38889156d96dbede44d9e9a95c88e9'>;
 export type ProfileHash =
@@ -309,6 +309,11 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_Admin = {
+    passwordHash: FieldOutputTypes['public']['Admin']['passwordHash'];
+    user: FieldOutputTypes['public']['Admin']['user'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Post = {
     content: FieldOutputTypes['public']['Post']['content'];
     createdAt: FieldOutputTypes['public']['Post']['createdAt'];
@@ -346,6 +351,7 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    Admin: Models.public_Admin;
     Post: Models.public_Post;
     Sample: Models.public_Sample;
     SampleTech: Models.public_SampleTech;
@@ -371,6 +377,25 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly Admin: {
+              columns: {
+                readonly passwordHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly user: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly Post: {
               columns: {
                 readonly content: {
@@ -572,6 +597,7 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly Admin: { readonly namespace: 'public' & NamespaceId; readonly model: 'Admin' };
     readonly Post: { readonly namespace: 'public' & NamespaceId; readonly model: 'Post' };
     readonly Sample: { readonly namespace: 'public' & NamespaceId; readonly model: 'Sample' };
     readonly SampleTech: {
@@ -584,6 +610,27 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly Admin: {
+            readonly fields: {
+              readonly passwordHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly user: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'Admin';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly passwordHash: { readonly column: 'passwordHash' };
+                readonly user: { readonly column: 'user' };
+              };
+            };
+          };
           readonly Post: {
             readonly fields: {
               readonly content: {

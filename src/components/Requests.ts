@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Sample, Tech } from "@/tools/data.model";
+import { Admin, Sample, Tech } from "@/tools/data.model";
 import { db } from "@/prisma/db";
 import { v2 as cloudinary } from "cloudinary";
+import bcrypt from 'bcrypt';
 
 // cloudinary config
 cloudinary.config({
@@ -140,4 +141,33 @@ export async function deleteTech(request: NextRequest) {
         return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
+}
+
+// -------------- authentication
+export async function login(request: NextRequest) {
+
+    let passwordHash: string;
+    
+    try {
+        
+        // get the body of the request
+        const body: any = await request.json();
+        let user: string = body.user;
+        let plaintextPassword: string = body.password;
+
+        // get the credentials
+        const result = await db.orm.public.Admin.first({ user: user});
+
+        if (result) {
+            passwordHash = result.passwordHash;
+            let valid: boolean = await bcrypt.compare(plaintextPassword, "$2a$14$Z6nUPa5ibDFOEllbNCpYVevDpfOv0ND50aN9tOEmVJ9FqT.8eYplC");
+            return NextResponse.json({ result: valid }, { status: 200 });
+        } else {
+            return NextResponse.json({ error: "User not found" }, { status: 404 });
+        }
+        
+
+    } catch (error:any) {
+        return NextResponse.json({ error: error.message }, { status: 500 });
+    }
 }

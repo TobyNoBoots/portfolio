@@ -23,3 +23,8 @@ export interface Tech {
   name: string;
   samples?: ReadonlyArray<Sample>;
 }
+
+export interface Admin {
+  username: string;
+  password: string;
+}
