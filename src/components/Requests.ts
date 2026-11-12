@@ -3,6 +3,8 @@ import { Admin, Sample, Tech } from "@/tools/data.model";
 import { db } from "@/prisma/db";
 import { v2 as cloudinary } from "cloudinary";
 import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
+import { cookies } from "next/headers";
 
 // cloudinary config
 cloudinary.config({
@@ -149,7 +151,7 @@ export async function login(request: NextRequest) {
     let passwordHash: string;
     
     try {
-        
+        let valid: boolean;
         // get the body of the request
         const body: any = await request.json();
         let user: string = body.user;
@@ -158,14 +160,28 @@ export async function login(request: NextRequest) {
         // get the credentials
         const result = await db.orm.public.Admin.first({ user: user});
 
+
         if (result) {
             passwordHash = result.passwordHash;
-            let valid: boolean = await bcrypt.compare(plaintextPassword, "$2a$14$Z6nUPa5ibDFOEllbNCpYVevDpfOv0ND50aN9tOEmVJ9FqT.8eYplC");
-            return NextResponse.json({ result: valid }, { status: 200 });
+            valid = await bcrypt.compare(plaintextPassword, result.passwordHash);
         } else {
             return NextResponse.json({ error: "User not found" }, { status: 404 });
         }
         
+        // if the login was valid
+        if (valid) {
+            // get the cookies
+            const cookieStore = await cookies();
+
+            const secret: string | undefined = process.env.JWT_SECRET;
+            
+            // create a json web token
+            const accessToken = jwt.sign({loggedin: 'true'}, secret!)
+
+            cookieStore.set('accessToken', accessToken, { maxAge: 6000, httpOnly: true})
+            return NextResponse.json({ success: "Logged in!" }, { status: 200 });
+
+        }
 
     } catch (error:any) {
         return NextResponse.json({ error: error.message }, { status: 500 });
