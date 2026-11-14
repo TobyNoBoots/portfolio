@@ -12,25 +12,29 @@ import SampleEdit from "./SampleEdit";
 export default function SamplesAdmin({
   samples,
   techs,
+  baseUrl,
 }: {
   samples: Sample[];
   techs: Tech[];
+  baseUrl: string;
 }) {
   // state variables
+  const [currentSamples, setCurrentSamples] = useState<Sample[]>(samples);
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const [selected, setSelected] = useState<Sample>(samples[0]);
+  const [appState, setAppState] = useState<number>(0);
 
   // keep the interface up to date
   useEffect(() => {
-    setSelected(samples[selectedIndex]);
-  }, [selectedIndex]);
+    setSelected(currentSamples[selectedIndex]);
+  }, [selectedIndex, currentSamples]);
 
   return (
     <>
       <div className="flex flex-col gap-5">
         {/* map each sample to a new jump button */}
         <div className="flex flex-row w-full gap-2 flex-wrap justify-center">
-          {samples.map((sample, index) => (
+          {currentSamples.map((sample, index) => (
             <Jump
               sample={sample}
               key={sample.id}
@@ -66,7 +70,7 @@ export default function SamplesAdmin({
               >
                 <Image
                   src={selected.thumbnail}
-                  alt="prophecy"
+                  alt={selected.name}
                   width={200}
                   height={200}
                   className="mx-auto mt-5 border border-accentLight rounded-2xl p-5 bg-secondaryLight dark:bg-secondaryDark"
@@ -88,6 +92,8 @@ export default function SamplesAdmin({
               key={selected.id}
               sample={selected}
               techs={techs}
+              setCurrentSamples={setCurrentSamples}
+              baseUrl={baseUrl}
             ></SampleEdit>
           </div>
         </div>

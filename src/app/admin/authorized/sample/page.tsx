@@ -28,7 +28,11 @@ export default async function AuthorizedSamples() {
       {error ? ( // if json error
         <p>An error has occured</p>
       ) : samples.length > 0 ? (
-        <SamplesAdmin samples={samples} techs={techs} />
+        <SamplesAdmin
+          samples={samples}
+          techs={techs}
+          baseUrl={API_BASE_URL ?? ""}
+        />
       ) : (
         // if no samples
 

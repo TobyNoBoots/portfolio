@@ -1,12 +1,17 @@
 import { Sample, Tech } from "@/tools/data.model";
+import { getJSONData, sendJSONData } from "@/tools/Toolkit";
 import { useEffect, useState } from "react";
 
 export default function SampleEdit({
   sample,
   techs,
+  setCurrentSamples,
+  baseUrl,
 }: {
   sample: Sample;
   techs: Tech[];
+  setCurrentSamples: Function;
+  baseUrl: string;
 }) {
   // updated sample information
   const [updatedName, setUpdatedName] = useState<string>(sample.name);
@@ -20,8 +25,10 @@ export default function SampleEdit({
   const [updatedDescription, setUpdatedDescription] = useState<string>(
     sample.description,
   );
+  const FETCH_SAMPLES_URL: string = `${baseUrl}/api/samples`;
+  const UPDATE_SAMPLE_URL: string = `${baseUrl}/api/admin/samples/update`;
 
-  function updateSample() {
+  async function updateSample() {
     let jsonBody = {
       id: sample.id,
       name: updatedName,
@@ -31,7 +38,10 @@ export default function SampleEdit({
       description: updatedDescription,
     };
 
-    console.log(jsonBody);
+    let sendResponse = await sendJSONData(UPDATE_SAMPLE_URL, jsonBody, "POST");
+
+    let sampleData: any = await getJSONData(FETCH_SAMPLES_URL, 0);
+    setCurrentSamples(sampleData.samples);
   }
 
   return (

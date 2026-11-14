@@ -14,7 +14,6 @@ cloudinary.config({
 });
 
 
-
 // ------------------------------------------ samples ----------------------------
 export async function getSamples() {
     
@@ -45,7 +44,6 @@ export async function createSample(request: NextRequest) {
         let url: string = body.url;
         let description: string = body.description;
         let techIds: number[] = body.techs;
-
 
         // insert the result into the database
         const result = await db.orm.public.Sample.create({name: name, screenshots:screenshots, thumbnail: thumbnail, url: url, description: description, techs: (techs) =>
@@ -82,6 +80,54 @@ export async function deleteSample(request: NextRequest) {
         return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
+    }
+
+export async function updateSample(request: NextRequest) {
+
+    try {
+        const body: any = await request.json();
+
+        let id: number = body.id;
+        let name: string = body.name;
+        let url: string = body.url;
+        let thumbnail: string = body.thumbnail;
+        let techs: Tech[] = body.techs;
+        let description: string = body.description;
+
+        let updated = await db.transaction(async (db) => {
+            // fetch current techs
+            const current = await db.orm.public.Sample
+                .where({ id })
+                .include('techs', (t) => t.select('id'))
+                .first();
+
+            // disconnect all existing techs
+            if (current?.techs?.length) {
+                await db.orm.public.Sample
+                .where({ id })
+                .update({
+                    techs: (tech) => tech.disconnect(current.techs.map((t) => ({ id: t.id }))),
+                });
+            }
+
+            // connect new techs and update other fields
+            const updated = await db.orm.public.Sample
+                .where({ id })
+                .update({
+                name,
+                url,
+                thumbnail,
+                description,
+                techs: (tech) => tech.connect(techs.map((tech) => ({ id: tech.id }))),
+            });
+        });
+
+
+        return NextResponse.json({ success: updated }, { status: 200 });
+
+    } catch (err) {
+        return NextResponse.json({ error: err }, { status: 500 });
+    }
 }
 
 // ------------------------------ technologies ---------------------------------
