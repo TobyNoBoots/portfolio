@@ -1,5 +1,6 @@
 "use client";
 
+export const dynamic = "force-dynamic";
 import Image from "next/image";
 import Jump from "./Jump";
 import { Sample } from "@/tools/data.model";

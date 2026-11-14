@@ -39,7 +39,7 @@ export default function Admin() {
         <label htmlFor="password">Password:</label>
         <input
           className="bg-secondaryLight dark:bg-secondaryDark px-1 text-black"
-          type="text"
+          type="password"
           id="password"
         ></input>
         <button className="bg-accentLight dark:bg-accentDark px-2 hover:bg-orange-300 rounded">
