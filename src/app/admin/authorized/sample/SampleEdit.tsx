@@ -7,11 +7,13 @@ export default function SampleEdit({
   techs,
   setCurrentSamples,
   baseUrl,
+  setLoading,
 }: {
   sample: Sample;
   techs: Tech[];
   setCurrentSamples: Function;
   baseUrl: string;
+  setLoading: Function;
 }) {
   // updated sample information
   const [updatedName, setUpdatedName] = useState<string>(sample.name);
@@ -29,6 +31,7 @@ export default function SampleEdit({
   const UPDATE_SAMPLE_URL: string = `${baseUrl}/api/admin/samples/update`;
 
   async function updateSample() {
+    setLoading(true);
     let jsonBody = {
       id: sample.id,
       name: updatedName,
@@ -42,6 +45,7 @@ export default function SampleEdit({
 
     let sampleData: any = await getJSONData(FETCH_SAMPLES_URL, 0);
     setCurrentSamples(sampleData.samples);
+    setLoading(false);
   }
 
   return (

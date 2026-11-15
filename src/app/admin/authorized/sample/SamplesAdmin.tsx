@@ -7,6 +7,7 @@ import { Sample, Tech } from "@/tools/data.model";
 import { useEffect, useState } from "react";
 import { easeInOut, motion, useMotionValue, useTransform } from "framer-motion";
 import SampleEdit from "./SampleEdit";
+import { PuffLoader } from "react-spinners";
 
 // display each sample
 export default function SamplesAdmin({
@@ -22,7 +23,7 @@ export default function SamplesAdmin({
   const [currentSamples, setCurrentSamples] = useState<Sample[]>(samples);
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const [selected, setSelected] = useState<Sample>(samples[0]);
-  const [appState, setAppState] = useState<number>(0);
+  const [loading, setLoading] = useState<boolean>(false);
 
   // keep the interface up to date
   useEffect(() => {
@@ -31,6 +32,15 @@ export default function SamplesAdmin({
 
   return (
     <>
+      {/* loading overlay */}
+      {loading ? (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-mainDark">
+          <PuffLoader color="#ffffff" size={60} />
+        </div>
+      ) : (
+        <div></div>
+      )}
+
       <div className="flex flex-col gap-5">
         {/* map each sample to a new jump button */}
         <div className="flex flex-row w-full gap-2 flex-wrap justify-center">
@@ -94,6 +104,7 @@ export default function SamplesAdmin({
               techs={techs}
               setCurrentSamples={setCurrentSamples}
               baseUrl={baseUrl}
+              setLoading={setLoading}
             ></SampleEdit>
           </div>
         </div>
