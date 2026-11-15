@@ -7,7 +7,6 @@ import { Sample, Tech } from "@/tools/data.model";
 import { useEffect, useState } from "react";
 import { easeInOut, motion, useMotionValue, useTransform } from "framer-motion";
 import SampleEdit from "./SampleEdit";
-import { PuffLoader } from "react-spinners";
 
 // display each sample
 export default function SamplesAdmin({
@@ -35,7 +34,7 @@ export default function SamplesAdmin({
       {/* loading overlay */}
       {loading ? (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-mainDark">
-          <PuffLoader color="#ffffff" size={60} />
+          <div className="loader"></div>
         </div>
       ) : (
         <div></div>
@@ -57,7 +56,7 @@ export default function SamplesAdmin({
 
         {/* sample container */}
         <div className="flex flex-col items-center">
-          <div key={selected.id}>
+          <div key={selected.id} className="flex flex-col items-center">
             {/* sample name */}
             <a href={selected.url} target="_blank">
               <h2> {selected.name} </h2>

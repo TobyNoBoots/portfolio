@@ -1,13 +1,15 @@
 import { getJSONData } from "@/tools/Toolkit";
 import { Sample, Tech } from "@/tools/data.model";
 import SamplesAdmin from "./SamplesAdmin";
-import { MoonLoader, PuffLoader } from "react-spinners";
+import { Suspense, ViewTransition } from "react";
+import { connection } from "next/server";
 
 const API_BASE_URL: string | undefined = process.env.BASE_URL;
 const FETCH_SAMPLES_URL: string = `${API_BASE_URL}/api/samples`;
 const FETCH_TECHS_URL: string = `${API_BASE_URL}/api/technologies`;
 
-export default async function AuthorizedSamples() {
+async function SampleData() {
+  await connection();
   let samples: Sample[] = [];
   let techs: Tech[] = [];
 
@@ -27,14 +29,6 @@ export default async function AuthorizedSamples() {
 
   return (
     <>
-      {error ? (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-mainDark">
-          <PuffLoader color="#ffffff" size={60} />
-        </div>
-      ) : (
-        <div></div>
-      )}
-
       {error ? ( // if json error
         <p>An error has occured</p>
       ) : samples.length > 0 ? (
@@ -49,5 +43,21 @@ export default async function AuthorizedSamples() {
         <p>No samples available</p>
       )}
     </>
+  );
+}
+
+export default function AuthorizedSamples() {
+  return (
+    <Suspense
+      fallback={
+        <ViewTransition exit="fade-out" default="none">
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-mainDark">
+            <div className="loader"></div>
+          </div>
+        </ViewTransition>
+      }
+    >
+      <SampleData />
+    </Suspense>
   );
 }

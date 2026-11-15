@@ -36,7 +36,7 @@ export default function Samples({ samples }: { samples: Sample[] }) {
 
         {/* sample container */}
         <div className="flex flex-col items-center">
-          <div key={selected.id}>
+          <div key={selected.id} className="flex flex-col items-center">
             {/* sample name */}
             <a href={selected.url} target="_blank">
               <h2> {selected.name} </h2>
