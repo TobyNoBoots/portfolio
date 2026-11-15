@@ -1,6 +1,6 @@
 import { getJSONData } from "@/tools/Toolkit";
 import { Sample, Tech } from "@/tools/data.model";
-import SamplesAdmin from "./SamplesAdmin";
+import SamplesAdmin from "@/components/SamplesAdmin";
 import { Suspense, ViewTransition } from "react";
 import { connection } from "next/server";
 
