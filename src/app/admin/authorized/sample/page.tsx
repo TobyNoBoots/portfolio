@@ -13,12 +13,34 @@ async function SampleData() {
   let samples: Sample[] = [];
   let techs: Tech[] = [];
 
+  let nowTimestamp: number = Date.now();
+  let now: Date = new Date(nowTimestamp);
+
+  let newSample: Sample = {
+    id: 0,
+    name: "New Sample",
+    url: "",
+    screenshots: [],
+    techs: [],
+    description: "",
+    thumbnail: "/plus.jpg",
+    createdAt: now,
+    updatedAt: now,
+  };
+
   // error handling
   let error: boolean = false;
   try {
     // sample data
-    let sampleData: any = await getJSONData(FETCH_SAMPLES_URL, 0);
-    samples = sampleData.samples;
+    let sampleResponse: any = await getJSONData(FETCH_SAMPLES_URL, 0);
+    let sampleData: Sample[] = sampleResponse.samples;
+
+    // go through the sample data and push each one into the samples array
+    sampleData.forEach((sample: Sample) => {
+      samples.push(sample);
+    });
+    // add the 'new sample' to the array
+    samples.push(newSample);
 
     // tech data
     let techData: any = await getJSONData(FETCH_TECHS_URL, 0);

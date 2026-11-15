@@ -8,12 +8,16 @@ export default function SampleEdit({
   setCurrentSamples,
   baseUrl,
   setLoading,
+  setSelected,
+  samples,
 }: {
   sample: Sample;
   techs: Tech[];
   setCurrentSamples: Function;
   baseUrl: string;
   setLoading: Function;
+  setSelected: Function;
+  samples: Sample[];
 }) {
   // updated sample information
   const [updatedName, setUpdatedName] = useState<string>(sample.name);
@@ -29,23 +33,65 @@ export default function SampleEdit({
   );
   const FETCH_SAMPLES_URL: string = `${baseUrl}/api/samples`;
   const UPDATE_SAMPLE_URL: string = `${baseUrl}/api/admin/samples/update`;
+  const CREATE_SAMPLE_URL: string = `${baseUrl}/api/admin/samples/create`;
+  const DELETE_SAMPLE_URL: string = `${baseUrl}/api/admin/samples/delete`;
 
   async function updateSample() {
     setLoading(true);
-    let jsonBody = {
-      id: sample.id,
-      name: updatedName,
-      url: updatedUrl,
-      thumbnail: updatedThumbnail,
-      techs: updatedTechs,
-      description: updatedDescription,
-    };
+    let jsonBody;
 
-    let sendResponse = await sendJSONData(UPDATE_SAMPLE_URL, jsonBody, "POST");
+    // if sample is existing (id not 0) update it
+    // otherwise, create a new sample
+    if (sample.id != 0) {
+      jsonBody = {
+        id: sample.id,
+        name: updatedName,
+        url: updatedUrl,
+        thumbnail: updatedThumbnail,
+        techs: updatedTechs,
+        description: updatedDescription,
+      };
+
+      let updateResponse = await sendJSONData(
+        UPDATE_SAMPLE_URL,
+        jsonBody,
+        "POST",
+      );
+    } else {
+      jsonBody = {
+        name: updatedName,
+        url: updatedUrl,
+        thumbnail: updatedThumbnail,
+        techs: updatedTechs,
+        screenshots: [],
+        description: updatedDescription,
+      };
+
+      let createResponse = await sendJSONData(
+        CREATE_SAMPLE_URL,
+        jsonBody,
+        "POST",
+      );
+    }
 
     let sampleData: any = await getJSONData(FETCH_SAMPLES_URL, 0);
     setCurrentSamples(sampleData.samples);
+    setSelected(samples[0]);
     setLoading(false);
+  }
+
+  async function deleteSample() {
+    let jsonBody = {
+      id: sample.id,
+    };
+
+    let deleteResponse = await sendJSONData(
+      DELETE_SAMPLE_URL,
+      jsonBody,
+      "DELETE",
+    );
+
+    console.log(jsonBody);
   }
 
   return (
@@ -75,7 +121,7 @@ export default function SampleEdit({
           value={updatedThumbnail}
           onChange={(e) => setUpdatedThumbnail(e.target.value)}
         ></input>
-        <label htmlFor="techs">Techs</label>
+        <div>Techs</div>
         {/* map the techs to checkboxes */}
         {techs.map((tech) => (
           <div className="flex flex-row gap-5" key={tech.id}>
@@ -108,9 +154,20 @@ export default function SampleEdit({
           readOnly={false}
           onChange={(e) => setUpdatedDescription(e.target.value)}
         ></textarea>
-        <button className="bg-accentLight dark:bg-accentDark px-2 hover:bg-orange-300 rounded">
-          Save
-        </button>
+        <div className="flex flex-row gap-10 justify-center mt-5">
+          <button className="bg-accentLight dark:bg-accentDark px-2 hover:bg-orange-300 rounded">
+            {`${sample.id == 0 ? "Create" : "Save"}`}
+          </button>
+          <button
+            className={`bg-red-300 dark:bg-red-500 px-2 hover:bg-orange-300 rounded ${sample.id == 0 ? "hidden" : "flex"}`}
+            onClick={(e) => {
+              e.preventDefault();
+              deleteSample();
+            }}
+          >
+            Delete
+          </button>
+        </div>
       </form>
     </div>
   );

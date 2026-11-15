@@ -1,10 +1,8 @@
-import Image from "next/image";
 import { getJSONData } from "@/tools/Toolkit";
 import { Sample } from "@/tools/data.model";
 import Samples from "@/components/Samples";
 import { connection } from "next/server";
 import { Suspense, ViewTransition } from "react";
-import { PuffLoader } from "react-spinners";
 
 const API_BASE_URL: string | undefined = process.env.BASE_URL;
 const FETCH_SAMPLES_URL: string = `${API_BASE_URL}/api/samples`;

@@ -42,7 +42,7 @@ export default function SamplesAdmin({
 
       <div className="flex flex-col gap-5">
         {/* map each sample to a new jump button */}
-        <div className="flex flex-row w-full gap-2 flex-wrap justify-center">
+        <div className="flex flex-row gap-2 flex-wrap justify-center">
           {currentSamples.map((sample, index) => (
             <Jump
               sample={sample}
@@ -104,6 +104,8 @@ export default function SamplesAdmin({
               setCurrentSamples={setCurrentSamples}
               baseUrl={baseUrl}
               setLoading={setLoading}
+              setSelected={setSelected}
+              samples={samples}
             ></SampleEdit>
           </div>
         </div>
