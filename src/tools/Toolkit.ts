@@ -26,3 +26,19 @@ export async function sendJSONData(sendURL: string, sendJSON: any, requestType: 
         return null;
     }
 }
+
+export async function sendFormData(sendURL: string, formData: FormData, requestType: string = "POST", debug: boolean = false) {
+    try {
+        const response: Response = await fetch(sendURL, {
+            method: requestType,
+            body: formData,
+            cache: 'no-store'
+        });
+        const responseData: any = await response.json();
+        return { data: responseData, status: response.status };
+    } catch (error: any) {
+        console.log(`>>> FETCH ERROR: ${error.message}`);
+        if (debug) throw error;
+        return null;
+    }
+}

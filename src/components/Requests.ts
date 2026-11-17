@@ -36,18 +36,34 @@ export async function createSample(request: NextRequest) {
 
     try {
         // grab the body of the request
-        const body: any = await request.json();
+        const body: any = await request.formData();
 
         // extract the parameters from the json body
-        let name: string = body.name;
-        let screenshots: string[] = body.screenshots;
-        let thumbnail: string = body.thumbnail;
-        let url: string = body.url;
-        let description: string = body.description;
-        let techIds: number[] = body.techs;
+        let name: string = body.get("name");
+        let screenshots: string[] = [];
+        let thumbnail: File = body.get("thumbnail");
+        let thumbnailUrl: string = "";
+        let url: string = body.get("url");
+        let description: string = body.get("description");
+        let techIds: number[] = JSON.parse(body.get("techs") as string);  
+        
+        console.log(body);
+        
+        if (thumbnail && thumbnail.size > 0) {
+            // upload the file to cloudinary as a file stream:
+            
+            // get the bytes from the file
+            const bytes: ArrayBuffer = await thumbnail.arrayBuffer();
+
+            // buffer the bytes
+            const bufferedData: Buffer<ArrayBuffer> = Buffer.from(bytes);
+
+            // upload the stream to cloudinary
+            thumbnailUrl = await uploadThumbnail(bufferedData);
+        }
 
         // insert the result into the database
-        const result = await db.orm.public.Sample.create({name: name, screenshots:screenshots, thumbnail: thumbnail, url: url, description: description, techs: (techs) =>
+        const result = await db.orm.public.Sample.create({name: name, screenshots:screenshots, thumbnail: thumbnailUrl, url: url, description: description, techs: (techs) =>
   techs.connect(techIds.map((id) => ({id})))});
 
         return NextResponse.json({ result: "Sample created successfully" }, { status: 200 });
@@ -86,14 +102,28 @@ export async function deleteSample(request: NextRequest) {
 export async function updateSample(request: NextRequest) {
 
     try {
-        const body: any = await request.json();
+        const body: any = await request.formData();
 
         let id: number = body.id;
-        let name: string = body.name;
-        let url: string = body.url;
-        let thumbnail: string = body.thumbnail;
-        let techs: Tech[] = body.techs;
-        let description: string = body.description;
+        let name: string = body.get("name");
+        let thumbnailUrl: string | undefined;
+        let thumbnail: File = body.get("thumbnail");
+        let url: string = body.get("url");
+        let description: string = body.get("description");
+        let techs: number[] = JSON.parse(body.get("techs") as string);  
+
+        if (thumbnail && thumbnail.size > 0) {
+            // upload the file to cloudinary as a file stream:
+            
+            // get the bytes from the file
+            const bytes: ArrayBuffer = await thumbnail.arrayBuffer();
+
+            // buffer the bytes
+            const bufferedData: Buffer<ArrayBuffer> = Buffer.from(bytes);
+
+            // upload the stream to cloudinary
+            thumbnailUrl = await uploadThumbnail(bufferedData);
+        }
 
         let updated = await db.transaction(async (db) => {
             // fetch current techs
@@ -117,17 +147,17 @@ export async function updateSample(request: NextRequest) {
                 .update({
                 name,
                 url,
-                thumbnail,
                 description,
-                techs: (tech) => tech.connect(techs.map((tech) => ({ id: tech.id }))),
+                techs: (tech) => tech.connect(techs.map((tech) => ({ id: tech }))),
+                ...(thumbnailUrl != null && {thumbnail: thumbnailUrl}),
             });
         });
 
 
         return NextResponse.json({ success: updated }, { status: 200 });
 
-    } catch (err) {
-        return NextResponse.json({ error: err }, { status: 500 });
+    } catch (error:any) {
+        return NextResponse.json({ error: error.message }, { status: 500 });
     }
 }
 
@@ -233,4 +263,20 @@ export async function login(request: NextRequest) {
     } catch (error:any) {
         return NextResponse.json({ error: error.message }, { status: 500 });
     }
+}
+
+// --------------------- cloudinary upload
+async function uploadThumbnail(bufferedData: Buffer): Promise<string> {
+    return new Promise((resolve, reject) => {
+        cloudinary.uploader.upload_stream(
+            { folder: "portfolio-samples" },
+            (error, result) => {
+                if (error) {
+                    reject(error);
+                } else {
+                    resolve(result!.secure_url);
+                }
+            }
+        ).end(bufferedData);
+    });
 }

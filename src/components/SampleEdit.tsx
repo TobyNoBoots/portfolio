@@ -1,5 +1,6 @@
 import { Sample, Tech } from "@/tools/data.model";
-import { getJSONData, sendJSONData } from "@/tools/Toolkit";
+import { getJSONData, sendFormData, sendJSONData } from "@/tools/Toolkit";
+import { data } from "motion/react-client";
 import { useEffect, useState } from "react";
 
 export default function SampleEdit({
@@ -22,9 +23,7 @@ export default function SampleEdit({
   // updated sample information
   const [updatedName, setUpdatedName] = useState<string>(sample.name);
   const [updatedUrl, setUpdatedUrl] = useState<string>(sample.url);
-  const [updatedThumbnail, setUpdatedThumbnail] = useState<string>(
-    sample.thumbnail,
-  );
+  const [updatedThumbnail, setUpdatedThumbnail] = useState<File>();
   const [updatedTechs, setUpdatedTechs] = useState<Tech[]>([
     ...(sample.techs ?? []),
   ]);
@@ -36,40 +35,30 @@ export default function SampleEdit({
   const CREATE_SAMPLE_URL: string = `${baseUrl}/api/admin/samples/create`;
   const DELETE_SAMPLE_URL: string = `${baseUrl}/api/admin/samples/delete`;
 
-  async function updateSample() {
+  // ---------------- update or create a sample
+  async function updateSample(formData: FormData) {
     setLoading(true);
     let jsonBody;
+    formData.append(
+      "techs",
+      JSON.stringify(updatedTechs.map((tech) => tech.id)),
+    );
+    formData.append("screenshots", "[]");
 
     // if sample is existing (id not 0) update it
     // otherwise, create a new sample
     if (sample.id != 0) {
-      jsonBody = {
-        id: sample.id,
-        name: updatedName,
-        url: updatedUrl,
-        thumbnail: updatedThumbnail,
-        techs: updatedTechs,
-        description: updatedDescription,
-      };
-
-      let updateResponse = await sendJSONData(
+      let updateResponse = await sendFormData(
         UPDATE_SAMPLE_URL,
-        jsonBody,
+        formData,
         "POST",
       );
-    } else {
-      jsonBody = {
-        name: updatedName,
-        url: updatedUrl,
-        thumbnail: updatedThumbnail,
-        techs: updatedTechs,
-        screenshots: [],
-        description: updatedDescription,
-      };
 
-      let createResponse = await sendJSONData(
+      console.log(updateResponse);
+    } else {
+      let createResponse = await sendFormData(
         CREATE_SAMPLE_URL,
-        jsonBody,
+        formData,
         "POST",
       );
     }
@@ -80,6 +69,7 @@ export default function SampleEdit({
     setLoading(false);
   }
 
+  // ---------------- delete a sample
   async function deleteSample() {
     let jsonBody = {
       id: sample.id,
@@ -90,8 +80,6 @@ export default function SampleEdit({
       jsonBody,
       "DELETE",
     );
-
-    console.log(jsonBody);
   }
 
   return (
@@ -100,26 +88,31 @@ export default function SampleEdit({
         className="flex flex-col"
         onSubmit={(e) => {
           e.preventDefault();
-          updateSample();
+          const data = new FormData(e.currentTarget);
+          updateSample(data);
         }}
       >
-        <label htmlFor="title">Title</label>
+        <input type="hidden" name={sample.id.toString()} />
+        <label htmlFor="name">Title</label>
         <input
-          id="title"
+          id="name"
+          name="name"
           value={updatedName}
           onChange={(e) => setUpdatedName(e.target.value)}
         ></input>
         <label htmlFor="url">URL</label>
         <input
           id="url"
+          name="url"
           value={updatedUrl}
           onChange={(e) => setUpdatedUrl(e.target.value)}
         ></input>
         <label htmlFor="thumbnail">Thumbnail</label>
         <input
           id="thumbnail"
-          value={updatedThumbnail}
-          onChange={(e) => setUpdatedThumbnail(e.target.value)}
+          name="thumbnail"
+          type="file"
+          onChange={(e) => setUpdatedThumbnail(e.target.files![0])}
         ></input>
         <div>Techs</div>
         {/* map the techs to checkboxes */}
@@ -150,6 +143,7 @@ export default function SampleEdit({
         <label htmlFor="description"></label>
         <textarea
           id="description"
+          name="description"
           value={updatedDescription}
           readOnly={false}
           onChange={(e) => setUpdatedDescription(e.target.value)}
