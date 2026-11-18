@@ -11,10 +11,12 @@ import SampleEdit from "./SampleEdit";
 // display each sample
 export default function SamplesAdmin({
   samples,
+  placeholderSample,
   techs,
   baseUrl,
 }: {
   samples: Sample[];
+  placeholderSample: Sample;
   techs: Tech[];
   baseUrl: string;
 }) {
@@ -78,7 +80,7 @@ export default function SamplesAdmin({
                 whileHover={{ scale: 1.1, transition: { duration: 0.2 } }}
               >
                 <Image
-                  src={selected.thumbnail}
+                  src={`${selected.thumbnail ? selected.thumbnail : "/dummy.jpg"}`}
                   alt={selected.name}
                   width={200}
                   height={200}
@@ -106,6 +108,7 @@ export default function SamplesAdmin({
               setLoading={setLoading}
               setSelected={setSelected}
               samples={samples}
+              placeholderSample={placeholderSample}
             ></SampleEdit>
           </div>
         </div>

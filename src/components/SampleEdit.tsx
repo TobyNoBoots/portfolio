@@ -1,7 +1,6 @@
 import { Sample, Tech } from "@/tools/data.model";
 import { getJSONData, sendFormData, sendJSONData } from "@/tools/Toolkit";
-import { data } from "motion/react-client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export default function SampleEdit({
   sample,
@@ -11,6 +10,7 @@ export default function SampleEdit({
   setLoading,
   setSelected,
   samples,
+  placeholderSample,
 }: {
   sample: Sample;
   techs: Tech[];
@@ -19,6 +19,7 @@ export default function SampleEdit({
   setLoading: Function;
   setSelected: Function;
   samples: Sample[];
+  placeholderSample: Sample;
 }) {
   // updated sample information
   const [updatedName, setUpdatedName] = useState<string>(sample.name);
@@ -30,10 +31,29 @@ export default function SampleEdit({
   const [updatedDescription, setUpdatedDescription] = useState<string>(
     sample.description,
   );
+  const [deleteConfirm, setDeleteConfirm] = useState<number>(0);
+  const [deleteMessage, setDeleteMessage] = useState<string>("Delete");
   const FETCH_SAMPLES_URL: string = `${baseUrl}/api/samples`;
   const UPDATE_SAMPLE_URL: string = `${baseUrl}/api/admin/samples/update`;
   const CREATE_SAMPLE_URL: string = `${baseUrl}/api/admin/samples/create`;
   const DELETE_SAMPLE_URL: string = `${baseUrl}/api/admin/samples/delete`;
+
+  // ---------------- sample refresh helper function
+  async function refreshSamples() {
+    let newSamplesArray: Sample[] = [];
+    let sampleResponse: any = await getJSONData(FETCH_SAMPLES_URL, 0);
+    let sampleData: Sample[] = sampleResponse.samples;
+
+    // go through the sample data and push each one into the samples array
+    sampleData.forEach((sample: Sample) => {
+      newSamplesArray.push(sample);
+    });
+
+    newSamplesArray.push(placeholderSample);
+    console.log(newSamplesArray);
+    setCurrentSamples(newSamplesArray);
+    setSelected(samples[0]);
+  }
 
   // ---------------- update or create a sample
   async function updateSample(formData: FormData) {
@@ -53,8 +73,6 @@ export default function SampleEdit({
         formData,
         "POST",
       );
-
-      console.log(updateResponse);
     } else {
       let createResponse = await sendFormData(
         CREATE_SAMPLE_URL,
@@ -63,23 +81,34 @@ export default function SampleEdit({
       );
     }
 
-    let sampleData: any = await getJSONData(FETCH_SAMPLES_URL, 0);
-    setCurrentSamples(sampleData.samples);
-    setSelected(samples[0]);
+    await refreshSamples();
     setLoading(false);
   }
 
   // ---------------- delete a sample
   async function deleteSample() {
-    let jsonBody = {
-      id: sample.id,
-    };
+    if (deleteConfirm == 0) {
+      setDeleteConfirm(1);
+      setDeleteMessage("Click to confirm");
+    }
 
-    let deleteResponse = await sendJSONData(
-      DELETE_SAMPLE_URL,
-      jsonBody,
-      "DELETE",
-    );
+    if (deleteConfirm == 1) {
+      setLoading(true);
+      setDeleteConfirm(0);
+      setDeleteMessage("Delete");
+      let jsonBody = {
+        id: sample.id,
+      };
+
+      let deleteResponse = await sendJSONData(
+        DELETE_SAMPLE_URL,
+        jsonBody,
+        "DELETE",
+      );
+
+      await refreshSamples();
+      setLoading(false);
+    }
   }
 
   return (
@@ -159,7 +188,7 @@ export default function SampleEdit({
               deleteSample();
             }}
           >
-            Delete
+            {deleteMessage}
           </button>
         </div>
       </form>

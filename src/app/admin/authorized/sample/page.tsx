@@ -12,7 +12,6 @@ async function SampleData() {
   await connection();
   let samples: Sample[] = [];
   let techs: Tech[] = [];
-
   let nowTimestamp: number = Date.now();
   let now: Date = new Date(nowTimestamp);
 
@@ -56,6 +55,7 @@ async function SampleData() {
       ) : samples.length > 0 ? (
         <SamplesAdmin
           samples={samples}
+          placeholderSample={newSample}
           techs={techs}
           baseUrl={API_BASE_URL ?? ""}
         />
