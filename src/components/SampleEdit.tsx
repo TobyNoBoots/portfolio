@@ -33,10 +33,10 @@ export default function SampleEdit({
   );
   const [deleteConfirm, setDeleteConfirm] = useState<number>(0);
   const [deleteMessage, setDeleteMessage] = useState<string>("Delete");
-  const FETCH_SAMPLES_URL: string = `${baseUrl}/api/samples`;
-  const UPDATE_SAMPLE_URL: string = `${baseUrl}/api/admin/samples/update`;
-  const CREATE_SAMPLE_URL: string = `${baseUrl}/api/admin/samples/create`;
-  const DELETE_SAMPLE_URL: string = `${baseUrl}/api/admin/samples/delete`;
+  const FETCH_SAMPLES_URL: string = `${baseUrl}/api/sample`;
+  const UPDATE_SAMPLE_URL: string = `${baseUrl}/api/admin/sample/update`;
+  const CREATE_SAMPLE_URL: string = `${baseUrl}/api/admin/sample/create`;
+  const DELETE_SAMPLE_URL: string = `${baseUrl}/api/admin/sample/delete`;
 
   // ---------------- sample refresh helper function
   async function refreshSamples() {

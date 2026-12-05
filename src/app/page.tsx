@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { Suspense, ViewTransition } from "react";
 
 const API_BASE_URL: string | undefined = process.env.BASE_URL;
-const FETCH_SAMPLES_URL: string = `${API_BASE_URL}/api/samples`;
+const FETCH_SAMPLES_URL: string = `${API_BASE_URL}/api/sample`;
 
 // grab the sample data in a separate function
 // return an error if no data is found
