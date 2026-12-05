@@ -95,7 +95,7 @@ export default function SamplesAdmin({
             </div>
 
             {/* sample description */}
-            <div className="bg-mainLight dark:bg-mainDark rounded-2xl flex flex-col gap-2 p-2">
+            <div className="bg-mainLight dark:bg-mainDark rounded-2xl flex flex-col gap-2 p-2 whitespace-pre-line">
               <p>{selected.description}</p>
             </div>
 

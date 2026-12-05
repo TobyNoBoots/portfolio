@@ -13,7 +13,7 @@
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@fortawesome/react-fontawesome": "^3.5.0",
-    "@prisma/orm-postgres": "^8.0.0-rc.23",
+    "@prisma/orm-postgres": "^8.0.0-rc.24",
     "bcrypt": "^6.0.0",
     "cloudinary": "^2.11.0",
     "dotenv": "^18.0.9",
@@ -22,7 +22,8 @@
     "motion": "^14.10.1",
     "next": "16.4.5",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "sanitize-html": "^2.18.2"
   },
   "devDependencies": {
     "@prisma/cli-engine": "^0.9.0",
@@ -32,10 +33,11 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/sanitize-html": "^2.16.2",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
-    "prisma": "^8.0.0-rc.33",
+    "prisma": "^8.0.0-rc.34",
     "react-spinners": "^0.17.1",
     "tailwindcss": "^4",
     "typescript": "^5"

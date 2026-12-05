@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   reactCompiler: true,
   images: {
-  domains: ['res.cloudinary.com']
+  remotePatterns: [new URL('https://res.cloudinary.com/**')]
   },
   turbopack: {
     rules: {

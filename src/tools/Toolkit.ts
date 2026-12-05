@@ -10,7 +10,7 @@ export async function getJSONData(retrieveScript: string, cacheExpiry: number | 
     }
 }
 
-export async function sendJSONData(sendURL: string, sendJSON: any, requestType: string = "POST", debug: boolean = true) {
+export async function sendJSONData(sendURL: string, sendJSON: any, requestType: string = "POST", debug: boolean = false) {
     try {
         const response: Response = await fetch(sendURL, {
             method: requestType,
@@ -18,6 +18,7 @@ export async function sendJSONData(sendURL: string, sendJSON: any, requestType: 
             body: JSON.stringify(sendJSON),
             cache: 'no-store'
         });
+        if (!response.ok) throw new Error();
         const responseData: any = await response.json();
         return { data: responseData, status: response.status };
     } catch (error: any) {

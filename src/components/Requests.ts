@@ -5,6 +5,7 @@ import { v2 as cloudinary } from "cloudinary";
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { cookies } from "next/headers";
+import sanitizeHtml from 'sanitize-html';
 
 
 // cloudinary config
@@ -40,15 +41,20 @@ export async function createSample(request: NextRequest) {
 
         // extract the parameters from the json body
         let name: string = body.get("name");
+        name = sanitizeHtml(name);
+
         let screenshots: string[] = [];
+        
         let thumbnail: File = body.get("thumbnail");
         let thumbnailUrl: string = "";
         let url: string = body.get("url");
+        url = sanitizeHtml(url);
+
         let description: string = body.get("description");
+        description = sanitizeHtml(description);
+        
         let techIds: number[] = JSON.parse(body.get("techs") as string);  
-        
-        console.log(body);
-        
+                
         if (thumbnail && thumbnail.size > 0) {
             // upload the file to cloudinary as a file stream:
             
@@ -104,12 +110,15 @@ export async function updateSample(request: NextRequest) {
     try {
         const body: any = await request.formData();
 
-        let id: number = body.id;
+        let id: number = parseInt(body.get("id"));
         let name: string = body.get("name");
+        name = sanitizeHtml(name);
         let thumbnailUrl: string | undefined;
         let thumbnail: File = body.get("thumbnail");
         let url: string = body.get("url");
+        url = sanitizeHtml(url);
         let description: string = body.get("description");
+        description = sanitizeHtml(description);
         let techs: number[] = JSON.parse(body.get("techs") as string);  
 
         if (thumbnail && thumbnail.size > 0) {
@@ -197,11 +206,12 @@ export async function createTech(request: NextRequest) {
     
 }
 
-export async function deleteTech(request: NextRequest) {
 
+export async function deleteTech(request: NextRequest) {
+    
     try {
         const body: any = await request.json();
-
+        
         let id: number = body.id;
 
         if (id == null) {
@@ -215,11 +225,33 @@ export async function deleteTech(request: NextRequest) {
         } else {
             return NextResponse.json({ error: "No sample found" }, { status: 404 });
         }
-
+        
     } catch (error:any) {
         return NextResponse.json({ error: error.message }, { status: 500 });
     }
+    
+}
 
+export async function updateTech(request: NextRequest) {
+
+    try {
+        const body: any = await request.json();
+
+        let id: number = body.id;
+        let name: string = body.name;
+
+        name = sanitizeHtml(name);
+
+        if (id == null) {
+            return NextResponse.json({ error: "JSON body must contain id" }, { status: 404 });
+        }
+        
+        // change the name of the tech based on its id
+        const result = await db.orm.public.Tech.where({ id: id }).updateAll({name: name});
+        
+    } catch (error: any) {
+        return NextResponse.json({ error: error.message }, { status: 500 });
+    }
 }
 
 // -------------- authentication
@@ -236,7 +268,6 @@ export async function login(request: NextRequest) {
 
         // get the credentials
         const result = await db.orm.public.Admin.first({ user: user});
-
 
         if (result) {
             passwordHash = result.passwordHash;

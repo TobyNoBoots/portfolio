@@ -32,6 +32,7 @@ export default function Admin({ loginUrl }: { loginUrl: string }) {
     };
 
     let result: any = await sendJSONData(loginUrl, jsonBody, "POST");
+    console.log(result);
 
     if (result.status == 200) {
       router.push("/admin/authorized/sample");

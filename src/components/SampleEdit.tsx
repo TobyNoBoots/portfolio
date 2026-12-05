@@ -121,7 +121,7 @@ export default function SampleEdit({
           updateSample(data);
         }}
       >
-        <input type="hidden" name={sample.id.toString()} />
+        <input type="hidden" name="id" value={sample.id.toString()} />
         <label htmlFor="name">Title</label>
         <input
           id="name"
